@@ -41,7 +41,13 @@ def record(arch: str, run_index: int, outcome: str, **notes) -> None:
                                     architecture=arch),
         user_input=TASK)
     with rec.step("check", "run_tests") as span:
-        span.detail(**{k: str(v)[:200] for k, v in notes.items()})
+      span.detail(**{k: str(v)[:200] for k, v in notes.items()})
+
+    if outcome != "ok":
+        span.detail(
+            check_passed=False,
+            failure_reason="The final test suite did not pass"
+        )
     rec.finish(output=str(notes.get("fix", "")), outcome=outcome, **{
         k: str(v)[:300] for k, v in notes.items()})
 
