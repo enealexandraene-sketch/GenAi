@@ -1,38 +1,126 @@
-"""Stage: the human approval gate. Replaced in week 8.
 
-Week 8 gates exactly one step, the irreversible one, with a LangGraph
-`interrupt` and a checkpoint that a second process resumes. In this
-application the irreversible step is submitting a case, and it reaches the
-gate through one function:
+"""Week 8: Human-in-the-loop approval gate.
 
-    request_approval(payload: dict, unattended: bool) -> dict
-
-`payload` has the shape of week 8's interrupt: `action`, `case_id`,
-`arguments` (the exact arguments, never a summary a model wrote),
-`evidence`, `degraded`, and `missing`. The return value has the shape of
-week 8's resume value: `verdict` ("approve", "edit", "reject", or
-"timeout"), `by`, and, for an edit, the edited `arguments`.
-
-`unattended` is True in batch mode, which is how week 10 runs the
-application. Nobody is there to answer, so your gate must return what week
-8 decided an unanswered approval does after its timeout, immediately,
-instead of waiting for a human who is not coming.
-
-Until you wire yours in, the gate refuses every submission. That is the
-safe default for a stub, and it means nothing irreversible can happen.
-
-This is a stage you write rather than copy, because week 8's graph runs over
-its own toy tools. Take your `submit` node from `labs/week08/starter/graph.py`
-with its `interrupt` call, give it a small graph and a `SqliteSaver` of its
-own, and write `request_approval` around it. Keep week 8's rule: above the
-interrupt, read only.
+A request pauses before submission and requires a human decision.
+Workflow state is checkpointed in SQLite.
 """
 
 from __future__ import annotations
 
-from .stub import stub
+from pathlib import Path
+from typing import TypedDict
+from uuid import uuid4
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import START, END, StateGraph
+from langgraph.types import Command, interrupt
 
 
-@stub(week=8, does="refuses: rejects every submission, nothing is submitted")
-def request_approval(payload: dict, unattended: bool = False) -> dict:
-    return {"verdict": "reject", "by": "stub", "arguments": {}}
+class ApprovalState(TypedDict):
+    payload: dict
+    decision: dict
+
+
+def approval_node(state: ApprovalState) -> dict:
+    """Pause execution until a human provides a verdict."""
+
+    decision = interrupt(state["payload"])
+
+    if decision.get("verdict") not in (
+        "approve", "edit", "reject", "timeout"
+    ):
+        decision = {
+            "verdict": "reject",
+            "by": "invalid-decision",
+        }
+
+    return {"decision": decision}
+
+
+def build_graph(checkpointer):
+    graph = StateGraph(ApprovalState)
+
+    graph.add_node("approval", approval_node)
+    graph.add_edge(START, "approval")
+    graph.add_edge("approval", END)
+
+    return graph.compile(checkpointer=checkpointer)
+
+
+def request_approval(
+    payload: dict,
+    unattended: bool = False
+) -> dict:
+    """Request human authorization before a case is submitted."""
+
+    db_path = (
+        Path(__file__).resolve().parents[1]
+        / "artifacts"
+        / "approval_checkpoints.sqlite"
+    )
+
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    thread_id = str(uuid4())
+    config = {
+        "configurable": {
+            "thread_id": thread_id
+        }
+    }
+
+    with SqliteSaver.from_conn_string(str(db_path)) as saver:
+        app = build_graph(saver)
+
+        # First execution pauses at interrupt().
+        app.invoke(
+            {"payload": payload, "decision": {}},
+            config=config,
+        )
+
+        if unattended:
+            decision = {
+                "verdict": "timeout",
+                "by": "unattended-policy",
+            }
+        else:
+            print("\n--- HUMAN APPROVAL REQUIRED ---")
+            print("Action:", payload.get("action"))
+            print("Case ID:", payload.get("case_id"))
+            print("Arguments:", payload.get("arguments"))
+            print("Evidence:", payload.get("evidence"))
+            print("Degraded:", payload.get("degraded"))
+            print("Missing:", payload.get("missing"))
+
+            answer = input(
+                "\nApprove, edit, or reject? "
+                "[approve/edit/reject]: "
+            ).strip().lower()
+
+            if answer == "approve":
+                decision = {
+                    "verdict": "approve",
+                    "by": "terminal-operator",
+                }
+
+            elif answer == "edit":
+                print(
+                    "Editing is not yet implemented. "
+                    "Request rejected safely."
+                )
+                decision = {
+                    "verdict": "reject",
+                    "by": "edit-unsupported",
+                }
+
+            else:
+                decision = {
+                    "verdict": "reject",
+                    "by": "terminal-operator",
+                }
+
+        result = app.invoke(
+            Command(resume=decision),
+            config=config,
+        )
+
+        return result["decision"]

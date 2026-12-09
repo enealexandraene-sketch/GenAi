@@ -281,7 +281,11 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
 
     with run.rec.step("check", "agents.review") as s:
         _mark(s, agents.review, 5)
-        verdict = agents.review(text, result.answer, facts)
+        verdict = agents.review(
+        text,
+        result.answer,
+        facts + result.evidence
+    )
         s.detail(verdict=verdict.decision if verdict else None,
                  reason=verdict.reason if verdict else None)
     if verdict is not None and verdict.decision == "reject":

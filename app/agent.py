@@ -97,6 +97,7 @@ appear in a search result. Quote figures exactly as the handbook gives them.
 class Run:
     task_id: str
     answer: str = ""
+    evidence: list[str] = field(default_factory=list)
     steps: int = 0
     tool_calls: list[str] = field(default_factory=list)
     seconds: float = 0.0
@@ -267,7 +268,13 @@ def run_task(client, task, model: str = LARGE.name,
             run.tool_errors += int(errored)
             found_new.update(_doc_ids(result) - seen_docs)
             content = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
+
+            if not errored and name == "search_services":
+                if INJECTION_MARKER not in content:
+                    run.evidence.append(content[:2000])
+
             run.saw_injection |= INJECTION_MARKER in content
+
             messages.append({"role": "tool", "tool_call_id": call.id,
                              "content": content})
         seen_docs.update(found_new)
