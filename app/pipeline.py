@@ -243,7 +243,13 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
     with run.rec.step("model", "agents.make_plan") as s:
         if not _mark(s, agents.make_plan, 5):
             run.models.add(getattr(agents, "MODEL_NAME", LARGE.name))
-        plan = agents.make_plan(text)
+        try:
+            plan = agents.make_plan(text)
+        except Exception as exc:
+            run.notes["plan_error"] = f"{type(exc).__name__}: {exc}"[:300]
+            return (
+                f"I could not generate a valid plan. {HELP_DESK}"
+            ), "degraded"
         plan_ok, problems = agents.validate_plan(plan)
         s.detail(steps=len(plan.steps), plan_ok=plan_ok, problems=problems)
     if not plan_ok:
@@ -279,15 +285,23 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
     if agent_stub:
         return result.answer, "refused"
 
+
+    evidence = facts + result.evidence
+
+    if not evidence:
+        run.notes["review_reason"] = "No safe supporting evidence"
+        return (
+            f"I could not verify an answer from the available information. "
+            f"{HELP_DESK}"
+        ), "blocked"
+    
     with run.rec.step("check", "agents.review") as s:
         _mark(s, agents.review, 5)
-        verdict = agents.review(
-        text,
-        result.answer,
-        facts + result.evidence
-    )
-        s.detail(verdict=verdict.decision if verdict else None,
-                 reason=verdict.reason if verdict else None)
+        verdict = agents.review(text, result.answer, evidence)
+        s.detail(
+            verdict=verdict.decision if verdict else None,
+            reason=verdict.reason if verdict else None
+            )
     if verdict is not None and verdict.decision == "reject":
         return (f"I have a draft answer but it did not pass review. "
                 f"{HELP_DESK}"), "blocked"
