@@ -6,10 +6,17 @@ from pathlib import Path
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
-PROJECT = Path.home() / "Downloads/ai-agents-project"
+PROJECT = ROOT / "project_spine"
 
 env = os.environ.copy()
-env["PYTHONPATH"] = str(PROJECT) + os.pathsep + str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+env["PYTHONPATH"] = (
+    str(PROJECT)
+    + os.pathsep
+    + str(ROOT)
+    + os.pathsep
+    + env.get("PYTHONPATH", "")
+)
+
 env["PYDANTIC_AI_NO_BANNER"] = "1"
 
 def title(text):
