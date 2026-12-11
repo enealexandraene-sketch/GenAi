@@ -62,7 +62,7 @@ def make_plan(question: str) -> Plan:
             "Make a short plan to answer the user's question. "
             "Use only search_services and compute as steps. "
             "Use compute only if a calculation is needed. "
-            "Keep the plan between 1 and 6 steps."
+            "Keep the plan between 1 and 6 steps. "
             "Each step must be exactly a tool name, with no other text. "
             "For example, steps should be ['search_services']."
         )

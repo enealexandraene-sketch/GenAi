@@ -302,7 +302,7 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
             verdict=verdict.decision if verdict else None,
             reason=verdict.reason if verdict else None
             )
-    if verdict is not None and verdict.decision == "reject":
+    if verdict is None or verdict.decision != "approve":
         return (f"I have a draft answer but it did not pass review. "
                 f"{HELP_DESK}"), "blocked"
     if result.cap_fired:

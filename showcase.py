@@ -149,7 +149,7 @@ def main():
             print("Showcase closed.")
             return
         else:
-            print("Please choose a number from 0 to 5.")
+            print("Please choose a number from 0 to 8.")
 
 if __name__ == "__main__":
     main()

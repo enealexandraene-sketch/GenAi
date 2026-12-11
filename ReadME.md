@@ -93,7 +93,7 @@ If `project` is stored in the separate course folder described above:
 
 ```bash
 cd ~/Desktop/GenAI
-export PYTHONPATH="$HOME/Downloads/ai-agents-project:$PYTHONPATH"
+export PYTHONPATH="$PWD/project_spine:$PWD:$PYTHONPATH"
 python -m app.run --stages
 ```
 
