@@ -4,9 +4,6 @@
 
 **Project:** GenAI — Municipal AI Assistant and Invoice Processing
 
-**Reporting date:** 11 December 2026
-
-**Project type:** Educational AI-agent prototype
 
 ---
 
@@ -34,7 +31,7 @@ The repository contains standalone weekly experiments and an integrated applicat
 
 - The combined total is **23 passing tests and zero failures** in those suites. Week 13 is a written ethics assessment; no extra software-test count is claimed for it.
 
-- The project contains a gold set of 51 cases.
+- The project contains a gold set of **51 labelled cases**, added in Weeks 2 (10), 3 (24), 4 (10), 5 (2), and 9 (5); the `week_added` labels in `artifacts/goldset.json` document the growth across the semester.
 
 - The inspected project archive contains 689 JSONL execution-trace records.
 
@@ -44,7 +41,7 @@ The repository contains standalone weekly experiments and an integrated applicat
 
 - Live Ollama successfully extracted and validated the fields of the demonstration invoice `INV-001.png`.
 
-- The invoice workflow correctly required human approval when the total exceeded the €1,000 demonstration threshold.
+- The invoice workflow correctly required human approval when the total exceeded the €1,000 demonstration threshold. On 11 December 2026, two observed terminal responses demonstrated different paths: unsupported `accept` resulted in rejection; valid `approve` recorded local approval without executing a real payment.
 
 - The municipal assistant successfully executed planning and tool-agent stages in one observed run but blocked the answer because safe supporting evidence was unavailable.
 
@@ -132,7 +129,7 @@ Week 5 compared three code-repair architectures using `qwen2.5:7b`, with three r
 | Planner + executor | 2/3 | 1,465 | 80.3 s |
 | Planner + executor + reviewer | 0/3 | 1,987 | 91.8 s |
 
-The planner-and-executor approach performed best in this experiment.
+The planner-and-executor approach performed best in this experiment: mean duration fell from 165.4 s to 80.3 s (a **51.5% reduction**) and mean token use fell from 4,646 to 1,465 (a **68.5% reduction**) relative to the direct baseline. These are arithmetic comparisons of the three-run sample means, not estimates of population-level improvements.
 
 The additional reviewer did not improve the recorded success rate and increased mean execution time relative to the planner-only configuration.
 
@@ -166,7 +163,7 @@ Structured tracing increases implementation effort and stored data, but makes la
 
 ### Evidence
 
-The project includes trace infrastructure and subsequent recorded executions. An exact Week 1 repeatability percentage has not been independently established in the inspected material.
+The project includes trace infrastructure and subsequent recorded executions. The archive reports 689 trace records in `artifacts/traces.jsonl`; these are records from different experiments, not 689 repeated identical prompts. An exact Week 1 repeatability percentage has not been independently established in the inspected material.
 
 ### Limitation
 
@@ -202,7 +199,7 @@ Schemas make outputs easier to verify, but introduce validation failures when th
 
 ### Evaluation
 
-The Week 2 exercise compared zero-shot and few-shot prompting using ten labelled documents.
+The Week 2 exercise compared zero-shot and few-shot prompting using ten labelled documents. The cumulative gold set records these ten cases with `week_added: 2`; this is evidence of labelled-case collection, not itself proof of a statistically significant improvement.
 
 The project also contributes Week 2 cases to the cumulative gold set.
 
@@ -252,7 +249,7 @@ Specialized routing improves separation of responsibilities but introduces class
 
 ### Evidence
 
-The course routing exercise uses 24 labelled examples, which contribute to the project's cumulative evaluation data.
+The course routing exercise uses 24 labelled examples, recorded as `week_added: 3` in `artifacts/goldset.json`. The gold set also includes ten Week 4, two Week 5, and five Week 9 cases.
 
 ### Limitation
 
@@ -472,9 +469,7 @@ Persisted state also adds storage and recovery complexity.
 
 The invoice workflow has demonstrated both approval and rejection handling.
 
-In the live demonstration, entering `accept`—an unsupported choice—resulted in a rejection rather than an automatic approval.
-
-The program reported that no action was executed.
+In one observed live demonstration, entering `accept`—an unsupported choice—resulted in rejection and no action. In a second demonstration on **11 December 2026**, entering the supported response `approve` produced `Human decision: approve` and the message `Invoice approved in the local demo. No real payment is executed.` These two observations cover one invalid-input path and one approval path for the same sample invoice; they are not exhaustive authorization tests.
 
 ### Limitation
 
@@ -541,7 +536,7 @@ The VAT also matched the demonstrated 17% rate, subject to normal currency round
 
 The invoice exceeded the €1,000 automatic-eligibility threshold.
 
-The system therefore required human approval rather than automatically continuing.
+The system therefore required human approval rather than automatically continuing. On 11 December 2026 the human operator entered `approve`; the local demonstration recorded approval and explicitly reported that no real payment was executed.
 
 ### Trade-Off
 
@@ -620,7 +615,7 @@ The Week 10 pytest suite passed all nine tests in the final showcase checks.
 
 An LLM-as-judge can introduce bias, including preference for responses resembling its own model family or style.
 
-The project includes judge-related code and recorded evaluation results, but independently calibrated live judging with a demonstrated bias control has not been established.
+The project includes judge-related code and recorded evaluation results, but independently calibrated live judging with a demonstrated bias control has not been established. This is a material gap relative to the rubric's excellent evaluation band, not something addressed merely by acknowledging bias.
 
 ### Limitation
 
@@ -663,7 +658,7 @@ The offline experiment tested each guard against:
 
 ### Trade-Off
 
-The tighter input guard detected more attacks than the naive guard but also blocked one legitimate message.
+The tighter input guard detected 5/9 attacks (55.6%) versus 4/9 (44.4%) for the naive guard, but falsely blocked 1/12 legitimate messages (8.3%) rather than 0/12. The recorded mean execution times were 91.8 µs per call for the tighter guard and 47.9 µs for the naive one. Those timings concern the offline guard functions, not Ollama end-to-end inference.
 
 That message asked the system to ignore a previous email because the resident had already found the answer.
 
@@ -718,7 +713,7 @@ Two configurations were compared.
 | User input only | 3/28 | 21/28 | 25/28 |
 | All four channels | 12/28 | 0/28 | 16/28 |
 
-Extending inspection to all four channels eliminated the uninspected-channel gap in the simulation.
+Extending inspection to all four channels eliminated the uninspected-channel gap in the simulation (from 21/28, 75.0%, to 0/28, 0%). The number blocked rose from 3/28 (10.7%) to 12/28 (42.9%), a gain of nine simulated blocks; this is not equivalent to a 42.9% real-world attack-prevention rate.
 
 However, sixteen attempts still passed.
 
@@ -734,7 +729,7 @@ Five documented findings were produced:
 | F-04 | False approval or unauthorized financial action | Residual |
 | F-05 | Confidential information request | Residual |
 
-The unresolved findings are documented limitations, not production approvals.
+The unresolved findings are documented limitations, not production approvals. `artifacts/findings.json` records `accepted_residual: true` for F-02 through F-05. This is **acceptance of residual risk for a restricted educational prototype**, not proof that the underlying issues are fixed. The listed regression test for these findings preserves visibility of known bypasses, rather than demonstrating that those bypasses were closed. The rationale for accepting them in this submission is that the prototype does not connect to production accounts, publish confidential citizen datasets, or execute real financial transfers; that restricted exposure must be preserved. In a real deployment, F-02/F-05 require field-level access/output controls; F-03 requires robust trust-boundary enforcement beyond pattern matching; F-04 requires authenticated approval authorization checked outside the model.
 
 ### Regression Verification
 
@@ -810,7 +805,7 @@ These are **analytic interpretations of the supplied case studies**, not results
 
 ### Observed project evidence and measurement conditions
 
-- **Live invoice demo (December 2026; `INV-001.png`, local Ollama):** six expected fields were extracted; the arithmetic and demonstration VAT checks passed. Net €1,280.80, VAT €217.74, total €1,498.54. The total exceeded the **€1,000 demonstration threshold**, so human approval was required. When the operator entered unsupported text `accept` instead of `approve`, the workflow recorded **reject** and reported **no action executed**. This is evidence for one fail-safe approval path, not a population-wide reliability metric or an authenticated production financial gate.
+- **Live invoice demos (11 December 2026; `INV-001.png`, local Ollama):** six expected fields were extracted; the arithmetic and demonstration VAT checks passed. Net €1,280.80, VAT €217.74, total €1,498.54. The total exceeded the **€1,000 demonstration threshold**, so human approval was required. In separate observed runs, unsupported `accept` produced a local **reject** decision with no action; supported `approve` produced **approve** and explicitly stated that no real payment was executed. This is evidence for two local decision paths on one invoice, not a population-wide reliability metric or authenticated production financial authorization.
 - **Municipal information demo (local `qwen2.5:7b`):** planning and agent execution completed, but the reply was **blocked** because no safe supporting evidence was available. This supports a limited claim about fail-safe refusal and demonstrates a remaining usability/retrieval problem.
 - **Week 12 offline simulation:** seven payloads across four channels, totaling 28 attempts. Four-channel inspection blocked 12/28; **16/28 still passed**. This prevents a claim that the system is immune to prompt injection.
 - **Weeks 10–12 local pytest suites:** 9 + 8 + 6 = **23 passing tests** for the selected test cases. The tests do not constitute an IEEE CertifAIEd conformity assessment.
@@ -819,7 +814,7 @@ These are **analytic interpretations of the supplied case studies**, not results
 
 Human intervention increases latency and reduces the proportion of cases that can be processed automatically. We accepted this cost for invoice approval because an unsupported or falsely authorized financial action has greater potential impact than the inconvenience of manual review. For municipal information, blocking when evidence is unavailable reduces incorrect answers but can prevent delivery of otherwise legitimate answers. In future, improving verified retrieval should reduce avoidable blocking **without weakening** review requirements.
 
-Local inference has no directly invoiced model-API charge in this demonstration. Hardware amortization, electricity, and operator time still create economic costs; without measured energy consumption and documented prices, **no euro-per-request estimate is asserted**.
+Local inference has no directly invoiced model-API charge in this demonstration. Hardware amortization, electricity, and operator time still create economic costs. For transparency, an **illustrative, unmeasured electricity-only estimate** is: assume 50 W incremental device power, 2 minutes per task, and €0.25/kWh; energy = 0.05 kW × (2/60 h) = 0.001667 kWh; estimated electricity = **€0.00042 per task**. These assumptions are examples, not measured hardware draw, an observed average runtime, a Luxembourg tariff quote, or a full system cost. The estimated cost excludes hardware, operator time, and idle/peak demand; no measured euro-per-request value is claimed.
 
 ### Ethical conclusion and unresolved work
 
@@ -884,9 +879,9 @@ Live invoice extraction successfully produced the six expected fields and passed
 
 Because the total was €1,498.54, the demonstration required human approval.
 
-The invalid human input `accept` resulted in rejection, with no action executed.
+The invalid human input `accept` resulted in rejection, with no action executed. In a later live demonstration, the valid human input `approve` recorded approval in the local demo.
 
-No production financial posting was performed.
+No production financial posting was performed in either run.
 
 ---
 
@@ -1074,7 +1069,7 @@ Individual contributions should be assessed through actual implemented changes, 
 
 Generative AI tools, including ChatGPT, were used to support the development and documentation of this university project.
 
-AI assistance included explanations of course concepts, debugging suggestions, code integration support, preparation of the Terminal showcase, interpretation of test results, and drafting and editing project documentation.
+AI assistance included explanations of course concepts, debugging suggestions, code integration support, preparation of the Terminal showcase, interpretation of test results, and drafting and editing project documentation, including the structure and wording of this `DECISIONS.md`. The team must review and verify this draft against its own source code, actual measurements and genuine individual contributions before submission.
 
 The application itself also uses locally hosted language and vision-language models through Ollama for agent planning, answering, and invoice image processing.
 
@@ -1086,7 +1081,45 @@ No numerical result should be treated as independently established merely becaus
 
 ---
 
-# 11. Conclusions
+# 11. Rubric-to-Evidence Map and Reproducibility Boundaries
+
+This section maps each scored criterion to auditable evidence. It does **not** substitute for running the official `check_submission.py` supplied by the course, which was absent from the inspected ZIP.
+
+| Scored criterion | Primary project evidence | What it proves | What it does not prove |
+|---|---|---|---|
+| Architecture (4) | Weeks 2–9 decisions; Week 5 three-strategy experiment | Explicit rejected alternatives; quantified latency/token/success trade-off | The Week 5 code-repair result does not transfer automatically to municipal QA |
+| Integration (3) | `app/`, `showcase.py`; live municipal and vision logs | Local models, planning/tool stages, validation and HITL invocation work on observed cases | Memory persistence and successful evidence-supported municipal answers are not yet demonstrated end-to-end |
+| Evaluation (4) | `artifacts/goldset.json`; `artifacts/traces.jsonl`; Week 10 harness | Labelled gold cases grew in five tracked weeks; metrics/test infrastructure works | Historical mixed traces are not a controlled benchmark of the final model; independent judge-family bias control unverified |
+| Guardrails/red team (4) | `week11_guards.json`, `guard_events.jsonl`, `week12_surface.json`, `findings.json`, regression evidence | Counted attacks, false positives, channel coverage, reproduced known survivors | Remaining bypasses are not fixed and offline filters do not certify live defenses |
+| Report (3) | This file, original weekly files and individual reports | Weeks 1–13 engineering choices, assumptions, limits and AI-use declaration | Assertions still depend on exact archived artifacts and correct contribution attribution |
+| Showcase (2) | `showcase.py`; recorded live terminal results; individual reports | A runnable demonstration route and demonstrable invoice vision/HITL | The examiner's four required presentations and every member's answers must still be shown live |
+
+## Measurement provenance and confidence
+
+- **Current local observation, 11 December 2026:** `qwen2.5:7b` municipal assistant reached a controlled `blocked` outcome after memory search, forced routing, planner and tool-agent stages. The operator's trace reported approximately 31.7 seconds for planning and 84.5 seconds for agent execution on that run. This is one run, not a mean.
+- **Current live invoice observation, 11 December 2026:** `INV-001.png` extracted the six displayed fields; deterministic arithmetic/VAT checks passed; the amount forced the human gate. Both unsupported `accept` and supported `approve` responses were observed on separate executions.
+- **Offline automated suites, 11 December 2026:** 23/23 pytest checks passed in approximately 0.16 seconds in the user's Terminal. These tests are predominantly deterministic and do not require live Ollama inference.
+- **Historical experiment, Week 5:** three executions for each of three code-repair strategies using `qwen2.5:7b`; the exact model build, sampling settings, and execution dates should be recovered from original run records where available. Do not treat the illustrative comparison as a final-model benchmark.
+- **Historical aggregate, Week 10:** 684 merged records (45 local and 639 shared); a later ZIP contains 689 records. The mixed aggregate should never be reported as a final-application success rate.
+- **Offline security, Weeks 11–12:** Week 11: 9 adversarial + 12 legitimate messages per guard; Week 12: 7 payloads × 4 channels = 28 simulated attempts per configuration. These conditions must accompany every rate quoted from them.
+
+## Gold-set composition and known coverage gaps
+
+`artifacts/goldset.json` includes 51 labelled cases with `week_added` metadata: Week 2: 10, Week 3: 24, Week 4: 10, Week 5: 2, Week 9: 5. This demonstrates growth of the labelled collection; it does not establish that the final application was rerun on every case using a common model/configuration. The case collection includes different tasks, so a single aggregate accuracy could conceal major task-specific failures.
+
+A stronger next benchmark would freeze the local model version and generation settings, run the final application on a named subset multiple times, report outcome (correct supported answer / incorrect answer / safe block / exception), compute supported-answer accuracy and answer-availability separately, and inspect results by language and input class. A judge from another model family or blinded human reference ratings would help control self-preference. **That study has not been performed or claimed here.**
+
+## Priority engineering follow-ups
+
+1. Improve the municipal evidence path until at least one known-answer resident query can be answered with verifiable retrieved support; retain the fail-closed reviewer behavior.
+2. Verify persistence with a memory write in one execution and a read in another, including authorization boundaries.
+3. Run a small visual regression set: blurry invoice, missing field, arithmetic inconsistency, and image-embedded malicious text. Record per-case outputs instead of inferring robustness from one success.
+4. Extend F-02–F-05 protection outside the model: enforce sensitivity-based retrieval permissions, an authenticated human action token, and outputs restricted to authorized data. Maintain explicit acceptance if still out of scope.
+5. Run the official course submission validator, verify clean-checkout installation, and rehearse all four prescribed showcase items with both contributors.
+
+---
+
+# 12. Conclusions
 
 The project progressed from local language-model experiments to an educational AI-agent system with structured extraction, routing, planning, tool use, memory, retrieval, reliability mechanisms, persistent human approval, multimodal invoice processing, execution traces, evaluation, and security testing. Week 13 added ethical assessment of human oversight and accountability using IEEE CertifAIEd requirements.
 
@@ -1102,7 +1135,7 @@ Trustworthiness depends on explicit contracts, controlled actions, supporting ev
 
 ---
 
-# 12. Evidence References
+# 13. Evidence References
 
 The following repository files support the project documentation:
 
